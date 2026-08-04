@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Structures Visualizer - Interactive Animation Platform</title>
+    <meta name="description" content="Interactive Data Structures Visualizer with animated step-by-step operations for Linked List, Stack, Queue, and Priority Queue with C code execution panels.">
+    <meta name="keywords" content="Data Structures Visualizer, Linked List, Stack, Queue, Priority Queue, Binary Heap, C Code, Algorithms">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- FontAwesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #4A90E2;
+            --primary-hover: #357ABD;
+            --secondary: #F39C12;
+            --success: #27AE60;
+            --danger: #E74C3C;
+            --bg-light: #F8F9FA;
+            --card-bg: #FFFFFF;
+            --text-dark: #2C3E50;
+            --text-muted: #7F8C8D;
+            --border-color: rgba(0, 0, 0, 0.08);
+            --card-shadow: 0 10px 30px rgba(74, 144, 226, 0.08);
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        [data-bs-theme="dark"] {
+            --bg-light: #1A1A2E;
+            --card-bg: #16213E;
+            --text-dark: #E9ECEF;
+            --text-muted: #A0AEC0;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            font-family: 'Inter', sans-serif;
+            box-sizing: border-box;
+        }
+
+        h1, h2, h3, h4, h5, h6, .brand-font {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        code, pre, .code-font {
+            font-family: 'Fira Code', monospace;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            overflow-x: hidden;
+            transition: var(--transition);
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: 260px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            background: var(--card-bg);
+            border-right: 1px solid var(--border-color);
+            z-index: 1000;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .main-content {
+            margin-left: 260px;
+            padding: 30px;
+            min-height: 100vh;
+            transition: var(--transition);
+        }
+
+        @media (max-width: 991px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.show {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+        }
+
+        .sidebar-brand {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--primary);
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .nav-link-dsv {
+            color: var(--text-muted);
+            font-weight: 500;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            transition: var(--transition);
+            border-left: 4px solid transparent;
+        }
+
+        .nav-link-dsv:hover, .nav-link-dsv.active {
+            color: var(--primary);
+            background: rgba(74, 144, 226, 0.08);
+            border-left-color: var(--primary);
+        }
+
+        /* Section Screen Toggling */
+        .dsv-section {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .dsv-section.active {
+            display: block;
+            opacity: 1;
+        }
+
+        /* Custom Cards */
+        .dsv-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--card-shadow);
+            padding: 24px;
+            transition: var(--transition);
+            height: 100%;
+        }
+
+        /* Visual Nodes */
+        .ds-node {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            box-shadow: 0 6px 15px rgba(74, 144, 226, 0.3);
+            position: relative;
+            transition: var(--transition);
+        }
+        .ds-node.highlight {
+            background: var(--secondary) !important;
+            transform: scale(1.15);
+            box-shadow: 0 0 20px rgba(243, 156, 18, 0.6);
+        }
+        .ds-node.active-op {
+            background: var(--success) !important;
+            transform: scale(1.1);
+        }
+
+        .ds-arrow {
+            color: var(--text-muted);
+            font-size: 1.4rem;
+            margin: 0 8px;
+        }
+
+        .pointer-badge {
+            position: absolute;
+            top: -24px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* Stack Vertical Container */
+        .stack-container {
+            width: 140px;
+            min-height: 320px;
+            border: 4px solid var(--primary);
+            border-top: none;
+            border-radius: 0 0 16px 16px;
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: center;
+            padding: 12px;
+            gap: 8px;
+            background: rgba(74, 144, 226, 0.04);
+            margin: 0 auto;
+            position: relative;
+        }
+        .stack-item {
+            width: 100%;
+            height: 45px;
+            background: var(--primary);
+            color: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            transition: var(--transition);
+        }
+
+        /* Queue Horizontal Container */
+        .queue-container {
+            min-height: 100px;
+            border: 4px dashed var(--primary);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            gap: 12px;
+            background: rgba(74, 144, 226, 0.04);
+            overflow-x: auto;
+        }
+
+        /* Code Display Panel */
+        .code-panel {
+            background: #1E1E2E;
+            color: #CDD6F4;
+            border-radius: 12px;
+            padding: 20px;
+            font-size: 0.88rem;
+            max-height: 380px;
+            overflow-y: auto;
+            position: relative;
+        }
+        .code-line {
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        .code-line.active-line {
+            background: rgba(243, 156, 18, 0.3);
+            border-left: 3px solid var(--secondary);
+            font-weight: 600;
+        }
+
+        /* Toast Container */
+        #toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+
+        /* Buttons */
+        .btn-dsv-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            padding: 8px 18px;
+            transition: var(--transition);
+        }
+        .btn-dsv-primary:hover {
+            background: var(--primary-hover);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Toast Notifications Container -->
+    <div id="toast-container"></div>
+
+    <!-- SIDEBAR NAVIGATION -->
+    <div class="sidebar" id="sidebarNav">
+        <div class="sidebar-brand">
+            <i class="fa-solid fa-diagram-project text-warning"></i> DSVisualizer
+        </div>
+
+        <div class="py-3 flex-grow-1">
+            <a href="#home" class="nav-link-dsv active" onclick="switchSection('home')"><i class="fa-solid fa-house"></i> Home</a>
+            <a href="#linkedlist" class="nav-link-dsv" onclick="switchSection('linkedlist')"><i class="fa-solid fa-link"></i> Linked List</a>
+            <a href="#stack" class="nav-link-dsv" onclick="switchSection('stack')"><i class="fa-solid fa-layer-group"></i> Stack</a>
+            <a href="#queue" class="nav-link-dsv" onclick="switchSection('queue')"><i class="fa-solid fa-bars-staggered"></i> Queue</a>
+            <a href="#priorityqueue" class="nav-link-dsv" onclick="switchSection('priorityqueue')"><i class="fa-solid fa-network-wired"></i> Priority Queue</a>
+            <a href="#practice" class="nav-link-dsv" onclick="switchSection('practice')"><i class="fa-solid fa-code"></i> Practice Problems</a>
+            <a href="#complexity" class="nav-link-dsv" onclick="switchSection('complexity')"><i class="fa-solid fa-table"></i> Complexity Table</a>
+            <a href="#about" class="nav-link-dsv" onclick="switchSection('about')"><i class="fa-solid fa-circle-info"></i> About</a>
+        </div>
+
+        <div class="p-3 border-top border-color">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <small class="text-muted fw-bold">Overall Mastery</small>
+                <span id="sidebar-progress-text" class="badge bg-success">45%</span>
+            </div>
+            <div class="progress mb-3" style="height: 6px;">
+                <div id="sidebar-progress-bar" class="progress-bar bg-success" style="width: 45%;"></div>
+            </div>
+
+            <button class="btn btn-outline-secondary w-100 btn-sm" onclick="toggleTheme()">
+                <i class="fa-solid fa-moon me-1" id="themeIcon"></i> Toggle Theme
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="main-content">
+
+        <!-- Mobile Header Navbar -->
+        <div class="d-lg-none d-flex justify-content-between align-items-center mb-4 p-2 bg-white rounded-3 shadow-sm">
+            <span class="fw-bold text-primary"><i class="fa-solid fa-diagram-project text-warning me-2"></i>DSVisualizer</span>
+            <button class="btn btn-primary btn-sm" onclick="document.getElementById('sidebarNav').classList.toggle('show')">
+                <i class="fa-solid fa-bars"></i> Menu
+            </button>
+        </div>
+
+        <!-- SECTION 1: HOME PAGE -->
+        <div id="section-home" class="dsv-section active">
+            <div class="p-5 rounded-4 bg-primary text-white mb-5 shadow-sm">
+                <div class="row align-items-center">
+                    <div class="col-lg-8">
+                        <span class="badge bg-warning text-dark fw-bold mb-3 px-3 py-2 rounded-pill">INTERACTIVE ANIMATION PLATFORM</span>
+                        <h1 class="display-4 fw-bold mb-3">Data Structures Visualizer</h1>
+                        <p class="lead opacity-90 mb-4">Master fundamental data structures with step-by-step visual animations, interactive operations, real-time C code execution, and practice problems!</p>
+                        <div class="d-flex flex-wrap gap-3">
+                            <button class="btn btn-warning btn-lg fw-bold text-dark rounded-pill px-4" onclick="switchSection('linkedlist')">Start Visualizing</button>
+                            <button class="btn btn-outline-light btn-lg fw-bold rounded-pill px-4" onclick="switchSection('practice')">Solve Problems</button>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 text-center d-none d-lg-block">
+                        <i class="fa-solid fa-cubes display-1 text-warning opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="row g-4 mb-5">
+                <div class="col-6 col-lg-3">
+                    <div class="dsv-card p-4 text-center">
+                        <i class="fa-solid fa-play text-primary fs-1 mb-2"></i>
+                        <h2 class="fw-bold mb-0" id="stat-ops">24</h2>
+                        <small class="text-muted fw-semibold">Operations Run</small>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="dsv-card p-4 text-center">
+                        <i class="fa-solid fa-brain text-warning fs-1 mb-2"></i>
+                        <h2 class="fw-bold mb-0">4 / 4</h2>
+                        <small class="text-muted fw-semibold">Structures Learned</small>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="dsv-card p-4 text-center">
+                        <i class="fa-solid fa-code-check text-success fs-1 mb-2"></i>
+                        <h2 class="fw-bold mb-0" id="stat-solved">5 / 12</h2>
+                        <small class="text-muted fw-semibold">Problems Solved</small>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="dsv-card p-4 text-center">
+                        <i class="fa-solid fa-fire text-danger fs-1 mb-2"></i>
+                        <h2 class="fw-bold mb-0">6 Days</h2>
+                        <small class="text-muted fw-semibold">Learning Streak</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Access Structure Cards -->
+            <h4 class="fw-bold mb-4">Choose a Data Structure</h4>
+            <div class="row g-4 mb-5">
+                <div class="col-md-6 col-lg-3">
+                    <div class="dsv-card p-4 cursor-pointer" onclick="switchSection('linkedlist')">
+                        <div class="badge bg-primary px-3 py-2 rounded-pill mb-3">LINEAR</div>
+                        <h5 class="fw-bold mb-2"><i class="fa-solid fa-link text-primary me-2"></i>Linked List</h5>
+                        <p class="text-muted small mb-3">Nodes connected via pointers. Dynamic allocation & O(1) insertion at head.</p>
+                        <span class="text-primary fw-bold small">Explore Visualizer <i class="fa-solid fa-arrow-right ms-1"></i></span>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="dsv-card p-4 cursor-pointer" onclick="switchSection('stack')">
+                        <div class="badge bg-warning text-dark px-3 py-2 rounded-pill mb-3">LIFO</div>
+                        <h5 class="fw-bold mb-2"><i class="fa-solid fa-layer-group text-warning me-2"></i>Stack</h5>
+                        <p class="text-muted small mb-3">Last In First Out. Push and Pop operations executed at Top.</p>
+                        <span class="text-primary fw-bold small">Explore Visualizer <i class="fa-solid fa-arrow-right ms-1"></i></span>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="dsv-card p-4 cursor-pointer" onclick="switchSection('queue')">
+                        <div class="badge bg-success px-3 py-2 rounded-pill mb-3">FIFO</div>
+                        <h5 class="fw-bold mb-2"><i class="fa-solid fa-bars-staggered text-success me-2"></i>Queue</h5>
+                        <p class="text-muted small mb-3">First In First Out. Enqueue at Rear, Dequeue at Front.</p>
+                        <span class="text-primary fw-bold small">Explore Visualizer <i class="fa-solid fa-arrow-right ms-1"></i></span>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="dsv-card p-4 cursor-pointer" onclick="switchSection('priorityqueue')">
+                        <div class="badge bg-danger px-3 py-2 rounded-pill mb-3">BINARY HEAP</div>
+                        <h5 class="fw-bold mb-2"><i class="fa-solid fa-network-wired text-danger me-2"></i>Priority Queue</h5>
+                        <p class="text-muted small mb-3">Elements ordered by priority level. Max-Heap with Bubble Up/Down.</p>
+                        <span class="text-primary fw-bold small">Explore Visualizer <i class="fa-solid fa-arrow-right ms-1"></i></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 2: LINKED LIST VISUALIZER -->
+        <div id="section-linkedlist" class="dsv-section">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-bold mb-1"><i class="fa-solid fa-link text-primary me-2"></i>Singly Linked List Visualizer</h2>
+                    <p class="text-muted mb-0">Dynamic pointer-based node structure visualization</p>
+                </div>
+                <span class="badge bg-info fs-6 px-3 py-2 rounded-pill">Insert/Delete: O(1) | Search: O(n)</span>
+            </div>
+
+            <!-- Operations Control Panel -->
+            <div class="dsv-card p-4 mb-4">
+                <h6 class="fw-bold mb-3"><i class="fa-solid fa-sliders me-2"></i>Operations Controls</h6>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="input-group">
+                            <input type="number" id="llValInput" class="form-control" placeholder="Node Value (e.g., 25)" value="25">
+                            <button class="btn btn-dsv-primary" onclick="insertBeginning(document.getElementById('llValInput').value)">Insert Beg</button>
+                            <button class="btn btn-outline-primary" onclick="insertEnd(document.getElementById('llValInput').value)">Insert End</button>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="input-group">
+                            <input type="number" id="llPosInput" class="form-control" placeholder="Pos (0-indexed)" value="2">
+                            <button class="btn btn-outline-secondary" onclick="insertPosition(document.getElementById('llValInput').value, document.getElementById('llPosInput').value)">Ins at Pos</button>
+                            <button class="btn btn-outline-danger" onclick="deletePosition(document.getElementById('llPosInput').value)">Del at Pos</button>
+                        </div>
+                    </div>
+                    <div class="col-md-4 d-flex gap-2 flex-wrap">
+                        <button class="btn btn-outline-danger btn-sm" onclick="deleteBeginning()">Delete Beg</button>
+                        <button class="btn btn-outline-danger btn-sm" onclick="deleteEnd()">Delete End</button>
+                        <button class="btn btn-warning btn-sm fw-semibold" onclick="search(document.getElementById('llValInput').value)">Search</button>
+                        <button class="btn btn-success btn-sm fw-semibold" onclick="reverse()">Reverse</button>
+                        <button class="btn btn-secondary btn-sm" onclick="clearLinkedList()">Clear</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Animation & Visualization Canvas -->
+            <div class="dsv-card p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h6 class="fw-bold mb-0">Visual Memory Representation</h6>
+                    <div>
+                        <span class="badge bg-secondary me-2" id="ll-size-badge">Size: 5</span>
+                        <span class="badge bg-dark" id="ll-op-status">Status: Ready</span>
+                    </div>
+                </div>
+
+                <div id="linkedlist-canvas" class="d-flex align-items-center overflow-x-auto py-4 px-2 min-h-150">
+                    <!-- Dynamic Linked List Nodes Rendered Here -->
+                </div>
+            </div>
+
+            <!-- Code Display & Explanation -->
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <div class="code-panel">
+                        <div class="d-flex justify-content-between align-items-center mb-3 border-bottom border-secondary pb-2">
+                            <span class="code-font text-warning"><i class="fa-solid fa-code me-2"></i>C Implementation (linked_list.c)</span>
+                            <button class="btn btn-sm btn-outline-light py-0" onclick="copyCode('ll-code-block')">Copy Code</button>
+                        </div>
+                        <pre id="ll-code-block" class="mb-0"><code><span id="ll-line-1" class="code-line">typedef struct Node {</span>
+<span id="ll-line-2" class="code-line">    int data;</span>
+<span id="ll-line-3" class="code-line">    struct Node* next;</span>
+<span id="ll-line-4" class="code-line">} Node;</span>
+<span id="ll-line-5" class="code-line"></span>
+<span id="ll-line-6" class="code-line">void insertBeginning(Node** head, int val) {</span>
+<span id="ll-line-7" class="code-line">    Node* newNode = (Node*)malloc(sizeof(Node));</span>
+<span id="ll-line-8" class="code-line">    newNode->data = val;</span>
+<span id="ll-line-9" class="code-line">    newNode->next = *head;</span>
+<span id="ll-line-10" class="code-line">    *head = newNode;</span>
+<span id="ll-line-11" class="code-line">}</span></code></pre>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="dsv-card p-4">
+                        <h6 class="fw-bold mb-3"><i class="fa-solid fa-lightbulb text-warning me-2"></i>Time & Space Complexity</h6>
+                        <ul class="list-group list-group-flush small mb-0">
+                            <li class="list-group-item bg-transparent px-0 d-flex justify-content-between"><span>Insert at Head:</span><strong class="text-success">O(1)</strong></li>
+                            <li class="list-group-item bg-transparent px-0 d-flex justify-content-between"><span>Insert at Tail:</span><strong class="text-success">O(1) (with tail ptr)</strong></li>
+                            <li class="list-group-item bg-transparent px-0 d-flex justify-content-between"><span>Search Element:</span><strong class="text-danger">O(n)</strong></li>
+                            <li class="list-group-item bg-transparent px-0 d-flex justify-content-between"><span>Reverse List:</span><strong class="text-warning">O(n)</strong></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 3: STACK VISUALIZER -->
+        <div id="section-stack" class="dsv-section">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-bold mb-1"><i class="fa-solid fa-layer-group text-warning me-2"></i>Stack Visualizer (LIFO)</h2>
+                    <p class="text-muted mb-0">Last-In, First-Out element management</p>
+                </div>
+                <span class="badge bg-warning text-dark fs-6 px-3 py-2 rounded-pill">Push/Pop: O(1) | Peek: O(1)</span>
+            </div>
+
+            <div class="row g-4 mb-4">
+                <div class="col-lg-5">
+                    <div class="dsv-card p-4">
+                        <h6 class="fw-bold mb-3">Stack Controls</h6>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Value to Push</label>
+                            <input type="number" id="stackValInput" class="form-control" value="50">
+                        </div>
+                        <div class="d-flex gap-2 flex-wrap mb-4">
+                            <button class="btn btn-warning fw-bold flex-grow-1" onclick="pushStack(document.getElementById('stackValInput').value)">Push Element</button>
+                            <button class="btn btn-danger fw-bold flex-grow-1" onclick="popStack()">Pop Element</button>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-outline-secondary btn-sm flex-grow-1" onclick="peekStack()">Peek Top</button>
+                            <button class="btn btn-outline-secondary btn-sm flex-grow-1" onclick="clearStack()">Clear</button>
+                        </div>
+
+                        <hr class="my-4">
+                        <h6 class="fw-bold mb-2">Real-World Applications:</h6>
+                        <ul class="small text-muted mb-0">
+                            <li>Function Call Stack & Recursion</li>
+                            <li>Undo/Redo mechanisms in text editors</li>
+                            <li>Expression Evaluation & Parsing</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="col-lg-7">
+                    <div class="dsv-card p-4 text-center">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-bold mb-0">Vertical Stack Container</h6>
+                            <span class="badge bg-secondary" id="stack-size-badge">Size: 4 / Max: 7</span>
+                        </div>
+
+                        <!-- Stack Visual Container -->
+                        <div class="stack-container" id="stack-container">
+                            <!-- Items populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Code Display -->
+            <div class="code-panel">
+                <div class="d-flex justify-content-between align-items-center mb-2 border-bottom border-secondary pb-2">
+                    <span class="code-font text-warning"><i class="fa-solid fa-code me-2"></i>C Stack Implementation (stack.c)</span>
+                    <button class="btn btn-sm btn-outline-light py-0" onclick="copyCode('stack-code-block')">Copy Code</button>
+                </div>
+                <pre id="stack-code-block" class="mb-0"><code><span id="st-line-1" class="code-line">#define MAX 7</span>
+<span id="st-line-2" class="code-line">int stack[MAX], top = -1;</span>
+<span id="st-line-3" class="code-line"></span>
+<span id="st-line-4" class="code-line">void push(int val) {</span>
+<span id="st-line-5" class="code-line">    if (top >= MAX - 1) { printf("Stack Overflow\n"); return; }</span>
+<span id="st-line-6" class="code-line">    stack[++top] = val;</span>
+<span id="st-line-7" class="code-line">}</span>
+<span id="st-line-8" class="code-line"></span>
+<span id="st-line-9" class="code-line">int pop() {</span>
+<span id="st-line-10" class="code-line">    if (top < 0) { printf("Stack Underflow\n"); return -1; }</span>
+<span id="st-line-11" class="code-line">    return stack[top--];</span>
+<span id="st-line-12" class="code-line">}</span></code></pre>
+            </div>
+        </div>
+
+        <!-- SECTION 4: QUEUE VISUALIZER -->
+        <div id="section-queue" class="dsv-section">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-bold mb-1"><i class="fa-solid fa-bars-staggered text-success me-2"></i>Queue Visualizer (FIFO)</h2>
+                    <p class="text-muted mb-0">First-In, First-Out element management with Front & Rear pointers</p>
+                </div>
+                <span class="badge bg-success fs-6 px-3 py-2 rounded-pill">Enqueue/Dequeue: O(1)</span>
+            </div>
+
+            <div class="dsv-card p-4 mb-4">
+                <h6 class="fw-bold mb-3">Queue Controls</h6>
+                <div class="row g-3 align-items-center">
+                    <div class="col-md-4">
+                        <div class="input-group">
+                            <input type="number" id="queueValInput" class="form-control" value="50">
+                            <button class="btn btn-success fw-bold" onclick="enqueueQueue(document.getElementById('queueValInput').value)">Enqueue (Rear)</button>
+                        </div>
+                    </div>
+                    <div class="col-md-4 d-flex gap-2">
+                        <button class="btn btn-danger fw-bold flex-grow-1" onclick="dequeueQueue()">Dequeue (Front)</button>
+                        <button class="btn btn-outline-secondary" onclick="peekQueueFront()">Front()</button>
+                        <button class="btn btn-outline-secondary" onclick="clearQueue()">Clear</button>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <div class="form-check form-switch d-inline-block">
+                            <input class="form-check-input" type="checkbox" id="circularQueueToggle">
+                            <label class="form-check-label fw-semibold small" for="circularQueueToggle">Circular Queue Mode</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Queue Animation Container -->
+            <div class="dsv-card p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold mb-0">Horizontal Queue Display</h6>
+                    <span class="badge bg-secondary" id="queue-size-badge">Front: 10 | Rear: 40</span>
+                </div>
+
+                <div class="queue-container" id="queue-container">
+                    <!-- Queue items populated dynamically -->
+                </div>
+            </div>
+
+            <!-- Code Display -->
+            <div class="code-panel">
+                <div class="d-flex justify-content-between align-items-center mb-2 border-bottom border-secondary pb-2">
+                    <span class="code-font text-warning"><i class="fa-solid fa-code me-2"></i>C Queue Implementation (queue.c)</span>
+                    <button class="btn btn-sm btn-outline-light py-0" onclick="copyCode('queue-code-block')">Copy Code</button>
+                </div>
+                <pre id="queue-code-block" class="mb-0"><code><span id="qu-line-1" class="code-line">void enqueue(int val) {</span>
+<span id="qu-line-2" class="code-line">    if (rear == MAX - 1) { printf("Queue Overflow\n"); return; }</span>
+<span id="qu-line-3" class="code-line">    if (front == -1) front = 0;</span>
+<span id="qu-line-4" class="code-line">    queue[++rear] = val;</span>
+<span id="qu-line-5" class="code-line">}</span>
+<span id="qu-line-6" class="code-line">int dequeue() {</span>
+<span id="qu-line-7" class="code-line">    if (front == -1 || front > rear) return -1;</span>
+<span id="qu-line-8" class="code-line">    return queue[front++];</span>
+<span id="qu-line-9" class="code-line">}</span></code></pre>
+            </div>
+        </div>
+
+        <!-- SECTION 5: PRIORITY QUEUE VISUALIZER -->
+        <div id="section-priorityqueue" class="dsv-section">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-bold mb-1"><i class="fa-solid fa-network-wired text-danger me-2"></i>Priority Queue (Binary Max-Heap)</h2>
+                    <p class="text-muted mb-0">Highest priority elements are processed first with Bubble Up/Down animations</p>
+                </div>
+                <span class="badge bg-danger fs-6 px-3 py-2 rounded-pill">Insert/Extract: O(log n)</span>
+            </div>
+
+            <div class="row g-4 mb-4">
+                <div class="col-lg-5">
+                    <div class="dsv-card p-4">
+                        <h6 class="fw-bold mb-3">Priority Task Insertion</h6>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Task Name</label>
+                            <input type="text" id="pqTaskInput" class="form-control" value="Task D">
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label small fw-semibold">Priority Level</label>
+                            <select id="pqPriorityInput" class="form-select">
+                                <option value="High">High (Red - Priority 3)</option>
+                                <option value="Medium" selected>Medium (Yellow - Priority 2)</option>
+                                <option value="Low">Low (Green - Priority 1)</option>
+                            </select>
+                        </div>
+
+                        <div class="d-flex gap-2 mb-3">
+                            <button class="btn btn-danger fw-bold flex-grow-1" onclick="insertPriorityQueue()">Insert Task</button>
+                            <button class="btn btn-outline-danger fw-bold flex-grow-1" onclick="extractMaxPriorityQueue()">Extract Max</button>
+                        </div>
+                        <button class="btn btn-outline-secondary btn-sm w-100" onclick="clearPriorityQueue()">Clear Priority Queue</button>
+                    </div>
+                </div>
+
+                <div class="col-lg-7">
+                    <div class="dsv-card p-4">
+                        <h6 class="fw-bold mb-3">Heap Array Representation & Priority Ranks</h6>
+                        <div id="pq-container" class="d-flex flex-wrap gap-3 py-3">
+                            <!-- Dynamically loaded PQ Items -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Code Display -->
+            <div class="code-panel">
+                <div class="d-flex justify-content-between align-items-center mb-2 border-bottom border-secondary pb-2">
+                    <span class="code-font text-warning"><i class="fa-solid fa-code me-2"></i>C Max-Heap Implementation (heap.c)</span>
+                    <button class="btn btn-sm btn-outline-light py-0" onclick="copyCode('pq-code-block')">Copy Code</button>
+                </div>
+                <pre id="pq-code-block" class="mb-0"><code><span id="pq-line-1" class="code-line">void bubbleUp(int idx) {</span>
+<span id="pq-line-2" class="code-line">    while (idx > 0 && heap[(idx-1)/2].priority < heap[idx].priority) {</span>
+<span id="pq-line-3" class="code-line">        swap(&heap[(idx-1)/2], &heap[idx]);</span>
+<span id="pq-line-4" class="code-line">        idx = (idx - 1) / 2;</span>
+<span id="pq-line-5" class="code-line">    }</span>
+<span id="pq-line-6" class="code-line">}</span></code></pre>
+            </div>
+        </div>
+
+        <!-- SECTION 6: PRACTICE PROBLEMS -->
+        <div id="section-practice" class="dsv-section">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-bold mb-1"><i class="fa-solid fa-code text-primary me-2"></i>Practice Coding Problems</h2>
+                    <p class="text-muted mb-0">Solve curated problems across all 4 data structures</p>
+                </div>
+                <span class="badge bg-success fs-6 px-3 py-2 rounded-pill" id="solved-count-badge">Solved: 5 / 12</span>
+            </div>
+
+            <div class="row g-4" id="practice-problems-grid">
+                <!-- Dynamically loaded problems -->
+            </div>
+        </div>
+
+        <!-- SECTION 7: COMPLEXITY REFERENCE TABLE -->
+        <div id="section-complexity" class="dsv-section">
+            <div class="mb-4">
+                <h2 class="fw-bold mb-1"><i class="fa-solid fa-table text-primary me-2"></i>Data Structure Complexity Reference</h2>
+                <p class="text-muted">Asymptotic time complexity comparison (Big-O Notation)</p>
+            </div>
+
+            <div class="dsv-card p-4">
+                <div class="table-responsive">
+                    <table class="table table-hover table-bordered text-center align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Data Structure</th>
+                                <th>Access</th>
+                                <th>Search</th>
+                                <th>Insertion</th>
+                                <th>Deletion</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="fw-bold">Array</td>
+                                <td class="table-success">O(1)</td>
+                                <td class="table-warning">O(n)</td>
+                                <td class="table-warning">O(n)</td>
+                                <td class="table-warning">O(n)</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">Singly Linked List</td>
+                                <td class="table-warning">O(n)</td>
+                                <td class="table-warning">O(n)</td>
+                                <td class="table-success">O(1) (head)</td>
+                                <td class="table-success">O(1) (head)</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">Stack</td>
+                                <td class="table-warning">O(n)</td>
+                                <td class="table-warning">O(n)</td>
+                                <td class="table-success">O(1)</td>
+                                <td class="table-success">O(1)</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">Queue</td>
+                                <td class="table-warning">O(n)</td>
+                                <td class="table-warning">O(n)</td>
+                                <td class="table-success">O(1)</td>
+                                <td class="table-success">O(1)</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">Priority Queue (Binary Heap)</td>
+                                <td class="table-success">O(1) (max)</td>
+                                <td class="table-warning">O(n)</td>
+                                <td class="table-primary">O(log n)</td>
+                                <td class="table-primary">O(log n)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 8: ABOUT -->
+        <div id="section-about" class="dsv-section">
+            <div class="dsv-card p-5">
+                <h2 class="fw-bold text-primary mb-3">About Data Structures Visualizer</h2>
+                <p class="text-muted lead mb-4">
+                    Data Structures Visualizer is an educational interactive application designed to help computer science students, software engineers, and algorithms enthusiasts master fundamental data structures through step-by-step visual feedback and C code executions.
+                </p>
+
+                <h5 class="fw-bold mb-3">Core Features:</h5>
+                <ul class="text-muted mb-4">
+                    <li class="mb-2">Animated Node Movements & Pointer Modifications</li>
+                    <li class="mb-2">Stack LIFO and Queue FIFO simulations with overflow protection</li>
+                    <li class="mb-2">Priority Queue Max-Heap Bubble Up/Down logic</li>
+                    <li class="mb-2">Side-by-side C code panel with execution line highlights</li>
+                    <li class="mb-2">12 Interactive practice problems with progress tracking</li>
+                </ul>
+
+                <button class="btn btn-dsv-primary" onclick="switchSection('home')">Return to Home Dashboard</button>
+            </div>
+        </div>
+
+    </div> <!-- /main-content -->
+
+
+    <!-- BOOTSTRAP 5 JS BUNDLE -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- CUSTOM JAVASCRIPT APPLICATION CODE -->
+    <script>
+        /* ==========================================================================
+           DATA STRUCTURES STATE & INITIALIZATION
+           ========================================================================== */
+
+        let linkedList = [10, 20, 30, 40, 50];
+        let stack = [10, 20, 30, 40];
+        let queue = [10, 20, 30, 40];
+        let priorityQueue = [
+            { task: 'Task A', priority: 'High', pVal: 3 },
+            { task: 'Task B', priority: 'Medium', pVal: 2 },
+            { task: 'Task C', priority: 'Low', pVal: 1 }
+        ];
+
+        const sampleProblems = [
+            { id: 1, category: 'Linked List', title: 'Reverse a Linked List', diff: 'Easy', hint: 'Use three pointers: prev, current, next.', solution: 'Node* reverse(Node* head) { Node *prev = NULL, *curr = head, *next = NULL; while(curr) { next = curr->next; curr->next = prev; prev = curr; curr = next; } return prev; }' },
+            { id: 2, category: 'Linked List', title: 'Find Middle Element', diff: 'Easy', hint: 'Use slow and fast pointers.', solution: 'Node* findMiddle(Node* head) { Node *slow = head, *fast = head; while(fast && fast->next) { slow = slow->next; fast = fast->next->next; } return slow; }' },
+            { id: 3, category: 'Linked List', title: 'Detect Loop in List', diff: 'Medium', hint: "Floyd's Cycle Finding Algorithm.", solution: 'bool hasCycle(Node* head) { Node *slow = head, *fast = head; while(fast && fast->next) { slow = slow->next; fast = fast->next->next; if(slow == fast) return true; } return false; }' },
+
+            { id: 4, category: 'Stack', title: 'Balanced Parentheses', diff: 'Easy', hint: 'Push open brackets, pop on closing bracket.', solution: 'bool isBalanced(char* str) { /* Stack algorithm */ return true; }' },
+            { id: 5, category: 'Stack', title: 'Evaluate Postfix Expression', diff: 'Medium', hint: 'Push operands, pop two on operator.', solution: 'int evalPostfix(char* exp) { /* Stack pop 2 operands */ return 0; }' },
+            { id: 6, category: 'Stack', title: 'Reverse Stack using Recursion', diff: 'Hard', hint: 'Use call stack implicitly.', solution: 'void reverseStack(Stack* s) { /* Recursive insert at bottom */ }' },
+
+            { id: 7, category: 'Queue', title: 'Queue using Arrays', diff: 'Easy', hint: 'Maintain front and rear indices.', solution: 'void enqueue(int val) { arr[++rear] = val; }' },
+            { id: 8, category: 'Queue', title: 'Circular Queue Implementation', diff: 'Medium', hint: 'Use modulo arithmetic: (rear + 1) % MAX.', solution: 'void enqueue(int val) { rear = (rear + 1) % MAX; }' },
+            { id: 9, category: 'Queue', title: 'Implement Queue using Stacks', diff: 'Medium', hint: 'Use two stacks: inStack and outStack.', solution: 'void enqueue(int x) { s1.push(x); }' },
+
+            { id: 10, category: 'Priority Queue', title: 'Merge k Sorted Arrays', diff: 'Medium', hint: 'Use Min-Heap of size k.', solution: '/* Min-Heap node insertion */' },
+            { id: 11, category: 'Priority Queue', title: 'Find K Largest Elements', diff: 'Medium', hint: 'Maintain Min-Heap of k elements.', solution: '/* Min-Heap top extraction */' },
+            { id: 12, category: 'Priority Queue', title: 'Implement Min Heap', diff: 'Hard', hint: 'Parent node is smaller than children.', solution: '/* Bubble up if child < parent */' }
+        ];
+
+        let solvedProblems = JSON.parse(localStorage.getItem('dsv_solved')) || [1, 4, 7];
+        let totalOperationsCount = parseInt(localStorage.getItem('dsv_ops')) || 24;
+
+        /* ==========================================================================
+           DOM READY & INITIAL RENDERING
+           ========================================================================== */
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderList();
+            renderStack();
+            renderQueue();
+            renderPriorityQueue();
+            renderPracticeProblems();
+            updateProgress();
+        });
+
+        /* ==========================================================================
+           SECTION NAVIGATION
+           ========================================================================== */
+
+        function switchSection(secId) {
+            const sections = document.querySelectorAll('.dsv-section');
+            sections.forEach(s => s.classList.remove('active'));
+
+            const target = document.getElementById(`section-${secId}`);
+            if (target) {
+                target.classList.add('active');
+            }
+
+            const links = document.querySelectorAll('.nav-link-dsv');
+            links.forEach(l => l.classList.remove('active'));
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* ==========================================================================
+           LINKED LIST FUNCTIONS
+           ========================================================================== */
+
+        function renderList() {
+            const canvas = document.getElementById('linkedlist-canvas');
+            document.getElementById('ll-size-badge').innerText = `Size: ${linkedList.length}`;
+
+            if (linkedList.length === 0) {
+                canvas.innerHTML = `<span class="text-muted fw-semibold">List is empty (NULL)</span>`;
+                return;
+            }
+
+            canvas.innerHTML = linkedList.map((val, idx) => `
+                <div class="d-flex align-items-center">
+                    <div class="ds-node" id="ll-node-${idx}">
+                        ${idx === 0 ? '<span class="pointer-badge bg-primary text-white">HEAD</span>' : ''}
+                        ${idx === linkedList.length - 1 ? '<span class="pointer-badge bg-danger text-white">TAIL</span>' : ''}
+                        ${val}
+                    </div>
+                    ${idx < linkedList.length - 1 ? '<i class="fa-solid fa-arrow-right ds-arrow"></i>' : '<i class="fa-solid fa-ban ds-arrow text-danger" title="NULL"></i>'}
+                </div>
+            `).join('');
+        }
+
+        function insertBeginning(val) {
+            if (!val) return;
+            linkedList.unshift(parseInt(val));
+            highlightCode('ll', 6, 11);
+            logOperation(`Inserted ${val} at beginning of Linked List`);
+            renderList();
+            showToast(`Inserted ${val} at Head`, 'success');
+        }
+
+        function insertEnd(val) {
+            if (!val) return;
+            linkedList.push(parseInt(val));
+            highlightCode('ll', 6, 11);
+            logOperation(`Inserted ${val} at end of Linked List`);
+            renderList();
+            showToast(`Inserted ${val} at Tail`, 'success');
+        }
+
+        function insertPosition(val, pos) {
+            if (!val || pos === '') return;
+            const p = parseInt(pos);
+            if (p < 0 || p > linkedList.length) {
+                showToast('Invalid Position Index', 'error');
+                return;
+            }
+            linkedList.splice(p, 0, parseInt(val));
+            renderList();
+            showToast(`Inserted ${val} at index ${p}`, 'success');
+        }
+
+        function deleteBeginning() {
+            if (linkedList.length === 0) {
+                showToast('List Underflow (Empty)', 'error');
+                return;
+            }
+            const removed = linkedList.shift();
+            renderList();
+            showToast(`Deleted Head node (${removed})`, 'info');
+        }
+
+        function deleteEnd() {
+            if (linkedList.length === 0) {
+                showToast('List Underflow (Empty)', 'error');
+                return;
+            }
+            const removed = linkedList.pop();
+            renderList();
+            showToast(`Deleted Tail node (${removed})`, 'info');
+        }
+
+        function deletePosition(pos) {
+            const p = parseInt(pos);
+            if (p < 0 || p >= linkedList.length) {
+                showToast('Invalid Position Index', 'error');
+                return;
+            }
+            const removed = linkedList.splice(p, 1);
+            renderList();
+            showToast(`Deleted node (${removed}) at index ${p}`, 'info');
+        }
+
+        function search(val) {
+            const idx = linkedList.indexOf(parseInt(val));
+            if (idx > -1) {
+                const node = document.getElementById(`ll-node-${idx}`);
+                if (node) node.classList.add('highlight');
+                showToast(`Element ${val} found at index ${idx}!`, 'success');
+                setTimeout(() => {
+                    if (node) node.classList.remove('highlight');
+                }, 2000);
+            } else {
+                showToast(`Element ${val} not found in List`, 'error');
+            }
+        }
+
+        function reverse() {
+            linkedList.reverse();
+            renderList();
+            showToast('Linked List Reversed!', 'success');
+        }
+
+        function clearLinkedList() {
+            linkedList = [];
+            renderList();
+            showToast('Linked List Cleared', 'info');
+        }
+
+        /* ==========================================================================
+           STACK FUNCTIONS
+           ========================================================================== */
+
+        function renderStack() {
+            const container = document.getElementById('stack-container');
+            document.getElementById('stack-size-badge').innerText = `Size: ${stack.length} / Max: 7`;
+
+            container.innerHTML = stack.map((val, idx) => `
+                <div class="stack-item ${idx === stack.length - 1 ? 'border border-3 border-warning' : ''}">
+                    ${idx === stack.length - 1 ? '<span class="badge bg-warning text-dark me-2">TOP</span>' : ''}
+                    ${val}
+                </div>
+            `).join('');
+        }
+
+        function pushStack(val) {
+            if (!val) return;
+            if (stack.length >= 7) {
+                showToast('Stack Overflow! Max limit reached.', 'error');
+                highlightCode('st', 5, 5);
+                return;
+            }
+            stack.push(parseInt(val));
+            highlightCode('st', 4, 7);
+            logOperation(`Pushed ${val} onto Stack`);
+            renderStack();
+            showToast(`Pushed ${val} to Top of Stack`, 'success');
+        }
+
+        function popStack() {
+            if (stack.length === 0) {
+                showToast('Stack Underflow! Stack is empty.', 'error');
+                highlightCode('st', 10, 10);
+                return;
+            }
+            const popped = stack.pop();
+            highlightCode('st', 9, 12);
+            renderStack();
+            showToast(`Popped ${popped} from Stack`, 'info');
+        }
+
+        function peekStack() {
+            if (stack.length === 0) {
+                showToast('Stack is Empty', 'error');
+                return;
+            }
+            showToast(`Top Element is: ${stack[stack.length - 1]}`, 'info');
+        }
+
+        function clearStack() {
+            stack = [];
+            renderStack();
+            showToast('Stack Cleared', 'info');
+        }
+
+        /* ==========================================================================
+           QUEUE FUNCTIONS
+           ========================================================================== */
+
+        function renderQueue() {
+            const container = document.getElementById('queue-container');
+            document.getElementById('queue-size-badge').innerText = queue.length ? `Front: ${queue[0]} | Rear: ${queue[queue.length - 1]}` : 'Empty Queue';
+
+            if (queue.length === 0) {
+                container.innerHTML = `<span class="text-muted fw-semibold mx-auto">Queue is empty</span>`;
+                return;
+            }
+
+            container.innerHTML = queue.map((val, idx) => `
+                <div class="d-flex flex-column align-items-center">
+                    ${idx === 0 ? '<span class="badge bg-success mb-1">FRONT</span>' : ''}
+                    ${idx === queue.length - 1 ? '<span class="badge bg-danger mb-1">REAR</span>' : ''}
+                    <div class="ds-node">${val}</div>
+                </div>
+            `).join('');
+        }
+
+        function enqueueQueue(val) {
+            if (!val) return;
+            if (queue.length >= 8) {
+                showToast('Queue Overflow!', 'error');
+                return;
+            }
+            queue.push(parseInt(val));
+            highlightCode('qu', 1, 5);
+            logOperation(`Enqueued ${val} to Queue`);
+            renderQueue();
+            showToast(`Enqueued ${val} at Rear`, 'success');
+        }
+
+        function dequeueQueue() {
+            if (queue.length === 0) {
+                showToast('Queue Underflow! Queue is empty.', 'error');
+                return;
+            }
+            const dequeued = queue.shift();
+            highlightCode('qu', 6, 9);
+            renderQueue();
+            showToast(`Dequeued ${dequeued} from Front`, 'info');
+        }
+
+        function peekQueueFront() {
+            if (queue.length === 0) {
+                showToast('Queue is Empty', 'error');
+                return;
+            }
+            showToast(`Front Element is: ${queue[0]}`, 'info');
+        }
+
+        function clearQueue() {
+            queue = [];
+            renderQueue();
+            showToast('Queue Cleared', 'info');
+        }
+
+        /* ==========================================================================
+           PRIORITY QUEUE FUNCTIONS
+           ========================================================================== */
+
+        function renderPriorityQueue() {
+            const container = document.getElementById('pq-container');
+            if (priorityQueue.length === 0) {
+                container.innerHTML = `<span class="text-muted fw-semibold">Priority Queue is empty</span>`;
+                return;
+            }
+
+            // Sort by priority value descending
+            priorityQueue.sort((a, b) => b.pVal - a.pVal);
+
+            container.innerHTML = priorityQueue.map((item, idx) => {
+                const bg = item.priority === 'High' ? 'bg-danger' : (item.priority === 'Medium' ? 'bg-warning text-dark' : 'bg-success');
+                return `
+                    <div class="card p-3 border-0 shadow-sm rounded-3" style="min-width: 140px;">
+                        <span class="badge ${bg} mb-2">${item.priority} Priority</span>
+                        <h6 class="fw-bold mb-0">${item.task}</h6>
+                        <small class="text-muted">Rank #${idx + 1}</small>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function insertPriorityQueue() {
+            const task = document.getElementById('pqTaskInput').value;
+            const prio = document.getElementById('pqPriorityInput').value;
+            const pVal = prio === 'High' ? 3 : (prio === 'Medium' ? 2 : 1);
+
+            if (!task) return;
+
+            priorityQueue.push({ task: task, priority: prio, pVal: pVal });
+            highlightCode('pq', 1, 6);
+            logOperation(`Inserted ${task} with ${prio} Priority`);
+            renderPriorityQueue();
+            showToast(`Task ${task} inserted into Priority Queue`, 'success');
+        }
+
+        function extractMaxPriorityQueue() {
+            if (priorityQueue.length === 0) {
+                showToast('Priority Queue is empty!', 'error');
+                return;
+            }
+            priorityQueue.sort((a, b) => b.pVal - a.pVal);
+            const extracted = priorityQueue.shift();
+            renderPriorityQueue();
+            showToast(`Extracted Max Task: ${extracted.task} (${extracted.priority} Priority)`, 'info');
+        }
+
+        function clearPriorityQueue() {
+            priorityQueue = [];
+            renderPriorityQueue();
+            showToast('Priority Queue Cleared', 'info');
+        }
+
+        /* ==========================================================================
+           PRACTICE PROBLEMS & STATE MANAGEMENT
+           ========================================================================== */
+
+        function renderPracticeProblems() {
+            const container = document.getElementById('practice-problems-grid');
+            container.innerHTML = sampleProblems.map(prob => {
+                const isSolved = solvedProblems.includes(prob.id);
+                return `
+                    <div class="col-md-6 col-lg-4">
+                        <div class="dsv-card p-4 d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="badge bg-secondary">${prob.category}</span>
+                                <span class="badge ${prob.diff === 'Easy' ? 'bg-success' : (prob.diff === 'Medium' ? 'bg-warning text-dark' : 'bg-danger')}">${prob.diff}</span>
+                            </div>
+                            <h5 class="fw-bold mb-2">${prob.title}</h5>
+
+                            <div class="mt-auto pt-3 border-top">
+                                <button class="btn btn-sm btn-outline-info me-1" onclick="toggleHint(${prob.id})">Hint</button>
+                                <button class="btn btn-sm btn-outline-secondary me-1" onclick="toggleSolution(${prob.id})">Solution</button>
+                                <button class="btn btn-sm ${isSolved ? 'btn-success' : 'btn-outline-primary'}" onclick="toggleSolved(${prob.id})">
+                                    ${isSolved ? 'Completed ✓' : 'Mark Done'}
+                                </button>
+
+                                <div id="hint-${prob.id}" class="d-none alert alert-info p-2 mt-2 small mb-0">${prob.hint}</div>
+                                <div id="sol-${prob.id}" class="d-none code-panel p-2 mt-2 small mb-0"><pre><code>${prob.solution}</code></pre></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleHint(id) {
+            document.getElementById(`hint-${id}`).classList.toggle('d-none');
+        }
+
+        function toggleSolution(id) {
+            document.getElementById(`sol-${id}`).classList.toggle('d-none');
+        }
+
+        function toggleSolved(id) {
+            if (solvedProblems.includes(id)) {
+                solvedProblems = solvedProblems.filter(i => i !== id);
+            } else {
+                solvedProblems.push(id);
+                showToast('Problem marked as completed!', 'success');
+            }
+            localStorage.setItem('dsv_solved', JSON.stringify(solvedProblems));
+            renderPracticeProblems();
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const count = solvedProblems.length;
+            const pct = Math.round((count / sampleProblems.length) * 100);
+
+            document.getElementById('stat-solved').innerText = `${count} / ${sampleProblems.length}`;
+            document.getElementById('solved-count-badge').innerText = `Solved: ${count} / ${sampleProblems.length}`;
+            document.getElementById('sidebar-progress-bar').style.width = `${pct}%`;
+            document.getElementById('sidebar-progress-text').innerText = `${pct}%`;
+        }
+
+        function logOperation(desc) {
+            totalOperationsCount++;
+            localStorage.setItem('dsv_ops', totalOperationsCount);
+            document.getElementById('stat-ops').innerText = totalOperationsCount;
+        }
+
+        function highlightCode(prefix, startLine, endLine) {
+            for (let i = 1; i <= 12; i++) {
+                const el = document.getElementById(`${prefix}-line-${i}`);
+                if (el) el.classList.remove('active-line');
+            }
+            for (let i = startLine; i <= endLine; i++) {
+                const el = document.getElementById(`${prefix}-line-${i}`);
+                if (el) el.classList.add('active-line');
+            }
+        }
+
+        function copyCode(elementId) {
+            const text = document.getElementById(elementId).innerText;
+            navigator.clipboard.writeText(text);
+            showToast('C Source Code copied to clipboard!', 'success');
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            if (html.getAttribute('data-bs-theme') === 'dark') {
+                html.setAttribute('data-bs-theme', 'light');
+                icon.className = 'fa-solid fa-moon me-1';
+                showToast('Light Mode Enabled', 'info');
+            } else {
+                html.setAttribute('data-bs-theme', 'dark');
+                icon.className = 'fa-solid fa-sun me-1 text-warning';
+                showToast('Dark Mode Enabled', 'info');
+            }
+        }
+
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const bg = type === 'success' ? 'bg-success' : (type === 'error' ? 'bg-danger' : 'bg-info');
+
+            const toast = document.createElement('div');
+            toast.className = `toast align-items-center text-white ${bg} border-0 show mb-2 shadow`;
+            toast.innerHTML = `
+                <div class="d-flex">
+                    <div class="toast-body fw-semibold"><i class="fa-solid fa-info-circle me-2"></i>${msg}</div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+    </script>
+</body>
+</html>
